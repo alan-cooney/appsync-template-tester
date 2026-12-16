@@ -8,14 +8,23 @@ on:
     branches: 
       - main
 
+permissions: {}
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        node-version: [26, 24, 22, 20, 18, 16, 14, 12]
     steps:
-      - uses: actions/checkout@v2
-      - uses: actions/setup-node@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 12
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node-version }}
       - name: Install
         run: yarn install
       - name: Test
@@ -28,11 +37,11 @@ jobs:
     needs: [test]
     runs-on: ubuntu-latest
     permissions:
-      actions: write
       contents: write
     steps:
-      - uses: actions/checkout@v2
-      - uses: actions/setup-node@v1
+      # Credentials must persist: git-auto-commit-action pushes the version bump with them
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 # zizmor: ignore[artipacked]
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 12
       - name: Install
@@ -42,11 +51,11 @@ jobs:
       - name: Bump node version
         run: yarn bump
       - name: Publish to NPMJS
-        uses: JS-DevTools/npm-publish@v1
+        uses: JS-DevTools/npm-publish@adb65b3e0d15329b47ad3b279d8b5afd05ef77ad # v4.1.6
         with:
           token: ${{ secrets.NPM_TOKEN }}
           package: package.json
       - name: Commit changes
-        uses: stefanzweifel/git-auto-commit-action@v4.14.1
+        uses: stefanzweifel/git-auto-commit-action@ba8f12b1ba51822476f48735ae8e6308bd9f8be6 # v7.3.1
         with:
           commit_message: Bump version
