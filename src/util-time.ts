@@ -31,8 +31,9 @@ export function parseFormattedToEpochMilliSeconds(
   timezone: string = "utc"
 ) {
   const reverseFormat = vtlToMomentFormat(formatFrom);
-  // AppSync does not parse in strict mode
-  return moment(time, reverseFormat).tz(timezone).valueOf();
+  // AppSync does not parse in strict mode. Parse the time in the given timezone (not the
+  // machine's local one) unless the string carries its own offset.
+  return moment.tz(time, reverseFormat as string, timezone).valueOf();
 }
 
 export function parseISO8601ToEpochMilliSeconds(time: string) {

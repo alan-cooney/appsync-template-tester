@@ -55,6 +55,23 @@ describe("parseFormattedToEpochMilliSeconds", () => {
     );
     expect(res.toString().length).toBe(13);
   });
+
+  test("matches the AppSync docs examples", () => {
+    // https://docs.aws.amazon.com/appsync/latest/devguide/time-helpers-in-util-time.html
+    expect(
+      parseFormattedToEpochMilliSeconds(
+        "2018-02-02 01:19:22+0800",
+        "yyyy-MM-dd HH:mm:ssZ"
+      )
+    ).toBe(1517505562000);
+    expect(
+      parseFormattedToEpochMilliSeconds(
+        "2018-02-02 01:19:22",
+        "yyyy-MM-dd HH:mm:ss",
+        "Australia/Perth"
+      )
+    ).toBe(1517505562000);
+  });
 });
 
 test("parseISO8601ToEpochMilliSeconds", () => {
